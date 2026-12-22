@@ -366,7 +366,7 @@ local function new_registry(source, options)
       elseif trim(command) == '' then
         errors[#errors + 1] = where .. ': cmd must not be empty'
         ok = false
-      elseif target == 'shell' and command:find('[\\r\\n]') then
+      elseif target == 'shell' and command:find('[\r\n]') then
         errors[#errors + 1] = where .. ': shell commands must be a single line'
         ok = false
       end
@@ -740,9 +740,14 @@ local function build_frame(state)
     input_line = 'INPUT  ' .. display_sequence(state.buffer, unicode, true)
   end
 
-  local footer = 'Esc cancel  Backspace undo  PgUp/PgDn page'
+  local footer = 'Esc cancel  Backspace undo'
   if page_count > 1 then
-    footer = footer .. '  [' .. (state.page + 1) .. '/' .. page_count .. ']'
+    footer = footer
+      .. '  PgUp/PgDn page  ['
+      .. (state.page + 1)
+      .. '/'
+      .. page_count
+      .. ']'
   end
 
   local left_border = ACCENT .. box.v .. RESET
