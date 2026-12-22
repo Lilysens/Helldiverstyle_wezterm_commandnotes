@@ -68,7 +68,7 @@ local DEFAULTS = {
   commands_file = nil,
   min_length = 3,
   max_length = 6,
-  timeout_ms = 2000,
+  timeout_ms = 0,
   title = 'STRATAGEM',
   unicode = true,
   wasd = 'both',
@@ -933,6 +933,44 @@ local function close_menu(window, state)
   end
 end
 
+local function keyboard_modifiers(window)
+  local ok, mods = pcall(function()
+    return window:keyboard_modifiers()
+  end)
+  if not ok or type(mods) ~= 'string' then
+    return ''
+  end
+  return mods
+end
+
+local function ctrl_is_down(window)
+  local mods = keyboard_modifiers(window)
+  for part in mods:gmatch '[^|]+' do
+    part = part:upper()
+    if part == 'CTRL' or part == 'LEFT_CTRL' or part == 'RIGHT_CTRL' then
+      return true
+    end
+  end
+  return false
+end
+
+local function wait_for_ctrl_release(state, generation)
+  wezterm.time.call_after(0.1, function()
+    local current = states[state.window_id]
+    if current ~= state or current.generation ~= generation or current.closed then
+      return
+    end
+
+    if ctrl_is_down(current.window) then
+      wait_for_ctrl_release(current, generation)
+      return
+    end
+
+    debug_log(current.options, 'ctrl released after timeout; closing overlay')
+    close_menu(current.window, current)
+  end)
+end
+
 local function schedule_timeout(state)
   if not state or state.closed then
     return
@@ -950,7 +988,14 @@ local function schedule_timeout(state)
   wezterm.time.call_after(timeout_ms / 1000, function()
     local current = states[window_id]
     if current == state and current.generation == generation then
-      close_menu(current.window, current)
+      local mods = keyboard_modifiers(current.window)
+      debug_log(current.options, 'timeout reached; modifiers=' .. mods)
+      if ctrl_is_down(current.window) then
+        debug_log(current.options, 'ctrl is held; waiting for release')
+        wait_for_ctrl_release(current, generation)
+      else
+        close_menu(current.window, current)
+      end
     end
   end)
 end

@@ -56,7 +56,7 @@ local stratagem = dofile(stratagem_path)
 stratagem.apply_to_config(config, {
   trigger = { key = 'RightControl', mods = 'NONE' },
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
-  timeout_ms = 2500,
+  timeout_ms = 0,
 })
 ```
 
@@ -126,7 +126,8 @@ return {
 4. 完整匹配后立即执行。
 5. `Esc` 取消。
 6. `PageUp` / `PageDown` 翻页。
-7. 无操作超过 `timeout_ms` 后自动关闭。
+7. 默认不会因为等待时间自动关闭；按 `Esc` 或完成序列后关闭。
+8. 如设置 `timeout_ms > 0`，则在无操作超时后自动关闭。
 
 默认同时支持：
 
@@ -147,7 +148,7 @@ stratagem.apply_to_config(config, {
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
   min_length = 3,
   max_length = 6,
-  timeout_ms = 2500,
+  timeout_ms = 0,              -- 0 = 不自动关闭；> 0 = 无操作超时关闭
   title = 'STRATAGEM',
   unicode = true,
   wasd = 'both',               -- 'both' | 'physical' | 'mapped' | false
@@ -206,6 +207,7 @@ trigger = { key = 'Space', mods = 'CTRL|SHIFT' }
 - 如果配置重载时菜单正开着，会通过 pane 用户变量识别并清理旧 overlay。
 - 在其他窗口、其他 tab、窗口失焦、pane 异常关闭等情况下会取消当前菜单，避免遗留占位 pane。
 - 没有状态栏 HUD 降级；overlay 不可用时不会自动改用状态栏，避免覆盖用户自己的状态栏内容。
+- 纯 WezTerm Lua 没有可靠的「按键松开」事件，`window:keyboard_modifiers()` 在部分后端上也会滞后。因此默认 `timeout_ms = 0`，不依赖超时来模拟「按住右 Ctrl」；需要超时关闭时再显式设置 `timeout_ms`。
 
 ## 开发与验证
 

@@ -13,7 +13,7 @@ local stratagem = wezterm.plugin.require(
 stratagem.apply_to_config(config, {
   trigger = { key = 'RightControl', mods = 'NONE' },
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
-  timeout_ms = 2500,
+  timeout_ms = 0,
 })
 
 return config
