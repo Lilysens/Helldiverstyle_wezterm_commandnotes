@@ -1,4 +1,4 @@
-# Helldiverstyle_wezterm_commandnotes 
+# Helldiverstyle_wezterm_commandnotes
 
 "这个终端交给我"
 
@@ -19,11 +19,11 @@
 
 ## 安装
 
-发布到 GitHub 后，把下面这个插件片段加到用户现有 `wezterm.lua` 的 `return config` 之前。保留用户已有的颜色、字体、键位和 `config` 初始化，不要用整段示例覆盖原文件：
+把下面这个插件片段加到用户现有 `wezterm.lua` 的 `return config` 之前。保留用户已有的颜色、字体、键位和 `config` 初始化，不要用整段示例覆盖原文件：
 
 ```lua
 local stratagem = wezterm.plugin.require(
-  'https://github.com/Lilysens/Helldiverstyle_wezterm_commandnotes '
+  'https://github.com/Lilysens/Helldiverstyle_wezterm_commandnotes'
 )
 
 stratagem.apply_to_config(config, {
@@ -65,7 +65,7 @@ return config
 直接加载本地 checkout 可以避免每次修改都执行插件更新：
 
 ```lua
-local stratagem_path = wezterm.config_dir .. '/wezterm-stratagem/plugin/init.lua'
+local stratagem_path = wezterm.config_dir .. '/Helldiverstyle_wezterm_commandnotes/plugin/init.lua'
 pcall(wezterm.add_to_config_reload_watch_list, stratagem_path)
 local stratagem = dofile(stratagem_path)
 
@@ -312,5 +312,5 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua
 应该能看到：
 
 - 两条 `RightControl` 触发绑定（`NONE` 和 `CTRL`）
-- `wezterm-stratagem-input` key table
+- `Helldiverstyle_wezterm_commandnotes-input` key table
 - 其中所有方向键、WASD、`Esc`、`Backspace`、`<`/`>`、`,`/`.` 分页键

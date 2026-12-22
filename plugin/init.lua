@@ -1,4 +1,4 @@
--- wezterm-stratagem
+-- Helldiverstyle_wezterm_commandnotes
 --
 -- A modal, Helldivers-style command launcher for WezTerm.
 --
@@ -12,7 +12,7 @@ local M = {}
 
 M.version = '0.1.0'
 
-local KEY_TABLE = 'wezterm-stratagem-input'
+local KEY_TABLE = 'Helldiverstyle_wezterm_commandnotes-input'
 local ANCHOR_VAR = 'wezterm_stratagem'
 local ANCHOR_VALUE = '1'
 
@@ -89,12 +89,12 @@ local events_registered = false
 local initialized = false
 
 local function log(message)
-  wezterm.log_error('wezterm-stratagem: ' .. tostring(message))
+  wezterm.log_error('Helldiverstyle_wezterm_commandnotes: ' .. tostring(message))
 end
 
 local function debug_log(options, message)
   if options and options.debug then
-    wezterm.log_info('wezterm-stratagem: ' .. tostring(message))
+    wezterm.log_info('Helldiverstyle_wezterm_commandnotes: ' .. tostring(message))
   end
 end
 
@@ -217,7 +217,7 @@ local function merge_options(user_options)
 
   if user_options ~= nil then
     if type(user_options) ~= 'table' then
-      error('wezterm-stratagem: options must be a table')
+      error('Helldiverstyle_wezterm_commandnotes: options must be a table')
     end
     for key, value in pairs(user_options) do
       if type(value) == 'table' then
@@ -230,50 +230,50 @@ local function merge_options(user_options)
 
   if options.trigger ~= false then
     if type(options.trigger) ~= 'table' then
-      error('wezterm-stratagem: trigger must be a table or false')
+      error('Helldiverstyle_wezterm_commandnotes: trigger must be a table or false')
     end
     options.trigger = {
       key = options.trigger.key or 'RightControl',
       mods = options.trigger.mods or 'CTRL',
     }
     if type(options.trigger.key) ~= 'string' or options.trigger.key == '' then
-      error('wezterm-stratagem: trigger.key must be a non-empty string')
+      error('Helldiverstyle_wezterm_commandnotes: trigger.key must be a non-empty string')
     end
     if type(options.trigger.mods) ~= 'string' then
-      error('wezterm-stratagem: trigger.mods must be a string')
+      error('Helldiverstyle_wezterm_commandnotes: trigger.mods must be a string')
     end
   end
 
   if type(options.min_length) ~= 'number' or options.min_length < 1 then
-    error('wezterm-stratagem: min_length must be a positive number')
+    error('Helldiverstyle_wezterm_commandnotes: min_length must be a positive number')
   end
   if type(options.max_length) ~= 'number' or options.max_length < options.min_length then
-    error('wezterm-stratagem: max_length must be >= min_length')
+    error('Helldiverstyle_wezterm_commandnotes: max_length must be >= min_length')
   end
   if type(options.timeout_ms) ~= 'number' or options.timeout_ms < 0 then
-    error('wezterm-stratagem: timeout_ms must be a non-negative number')
+    error('Helldiverstyle_wezterm_commandnotes: timeout_ms must be a non-negative number')
   end
   if type(options.title) ~= 'string' then
-    error('wezterm-stratagem: title must be a string')
+    error('Helldiverstyle_wezterm_commandnotes: title must be a string')
   end
   if options.default_target ~= 'tab' and options.default_target ~= 'shell' then
-    error("wezterm-stratagem: default_target must be 'tab' or 'shell'")
+    error("Helldiverstyle_wezterm_commandnotes: default_target must be 'tab' or 'shell'")
   end
   if options.on_conflict ~= 'error' and options.on_conflict ~= 'replace' then
-    error("wezterm-stratagem: on_conflict must be 'error' or 'replace'")
+    error("Helldiverstyle_wezterm_commandnotes: on_conflict must be 'error' or 'replace'")
   end
 
   local wasd = options.wasd
   if wasd ~= false and wasd ~= 'both' and wasd ~= 'physical' and wasd ~= 'mapped' then
-    error("wezterm-stratagem: wasd must be false, 'both', 'physical' or 'mapped'")
+    error("Helldiverstyle_wezterm_commandnotes: wasd must be false, 'both', 'physical' or 'mapped'")
   end
 
   if type(options.shells) ~= 'table' then
-    error('wezterm-stratagem: shells must be a table')
+    error('Helldiverstyle_wezterm_commandnotes: shells must be a table')
   end
 
   if type(options.debug) ~= 'boolean' then
-    error('wezterm-stratagem: debug must be a boolean')
+    error('Helldiverstyle_wezterm_commandnotes: debug must be a boolean')
   end
 
   return options
@@ -1167,7 +1167,7 @@ local function placeholder_argv(options)
     if type(options.placeholder) == 'string' then
       return { options.placeholder }
     end
-    error('wezterm-stratagem: placeholder must be a table or string')
+    error('Helldiverstyle_wezterm_commandnotes: placeholder must be a table or string')
   end
 
   if platform_is_windows() then
@@ -1545,7 +1545,7 @@ function M.apply_to_config(config, user_options)
       if conflict == 'config.leader' or options.on_conflict ~= 'replace' then
         error(
           string.format(
-            "wezterm-stratagem: trigger %s+%s is already used in %s. "
+            "Helldiverstyle_wezterm_commandnotes: trigger %s+%s is already used in %s. "
               .. "Change options.trigger, or use on_conflict='replace' for a key binding.",
             binding.key,
             binding.mods,
@@ -1563,7 +1563,7 @@ function M.apply_to_config(config, user_options)
     config.key_tables = {}
   end
   if config.key_tables[KEY_TABLE] ~= nil then
-    error('wezterm-stratagem: key table ' .. KEY_TABLE .. ' is already defined')
+    error('Helldiverstyle_wezterm_commandnotes: key table ' .. KEY_TABLE .. ' is already defined')
   end
 
   config.key_tables[KEY_TABLE] = build_key_table(options)

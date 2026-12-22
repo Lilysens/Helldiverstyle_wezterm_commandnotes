@@ -1,6 +1,5 @@
 -- Minimal integration example.
 -- Merge the relevant lines into your existing wezterm.lua; do not replace it.
--- Replace OWNER with the GitHub user/org that publishes the plugin repo.
 
 local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
@@ -8,7 +7,7 @@ local config = wezterm.config_builder()
 -- ... your existing colors, fonts, keys and other options ...
 
 local stratagem = wezterm.plugin.require(
-  'https://github.com/OWNER/wezterm-stratagem'
+  'https://github.com/Lilysens/Helldiverstyle_wezterm_commandnotes'
 )
 
 stratagem.apply_to_config(config, {
