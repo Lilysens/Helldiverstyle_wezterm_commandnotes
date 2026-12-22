@@ -79,6 +79,16 @@ stratagem.apply_to_config(config, {
 使用 `wezterm.plugin.require` 的正式安装方式时，插件更新后需要执行
 `wezterm.plugin.update_all()` 再重载配置。
 
+### 离线行为
+
+`wezterm.plugin.require` 第一次成功执行时会把仓库克隆到 WezTerm 的插件目录（Linux 通常在 `~/.local/share/wezterm/plugins/` 下）。之后启动 WezTerm 或重载配置都使用这个本地副本，**断网后仍可加载**，不会重新访问 GitHub。
+
+以下情况仍然需要网络：
+
+- 第一次安装，本地还没有该插件副本
+- 手动执行 `wezterm.plugin.update_all()` 获取插件更新
+- 删除了 WezTerm 插件目录，导致需要重新克隆
+
 ## 命令文件
 
 默认示例见 `examples/commands.lua`，也可以直接指向用户自己的文件：
