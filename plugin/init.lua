@@ -743,7 +743,7 @@ local function build_frame(state)
   local footer = 'Esc cancel  Backspace undo'
   if page_count > 1 then
     footer = footer
-      .. '  PgUp/PgDn page  ['
+      .. '  < prev  > next  ['
       .. (state.page + 1)
       .. '/'
       .. page_count
@@ -1250,6 +1250,7 @@ local function page_by(window, pane, delta)
   end
 
   state.page = math.max(0, state.page + delta)
+  debug_log(state.options, 'page=' .. state.page)
   if not render(state) then
     close_menu(window, state)
     return
@@ -1392,6 +1393,25 @@ local function build_key_table(options)
   for _, mods in ipairs { 'NONE', 'CTRL' } do
     add('Escape', mods, cancel)
     add('Backspace', mods, backspace)
+  end
+
+  local function add_page_binding(key, mods, delta)
+    add(key, mods, function(window, pane)
+      page_by(window, pane, delta)
+    end)
+  end
+
+  -- Prefer the comma/period keys with Shift, which are labelled as angle
+  -- brackets on many keyboards. Bind the unshifted forms too, and keep the
+  -- PageUp/PageDown names as compatibility aliases.
+  for _, mods in ipairs { 'NONE', 'SHIFT', 'CTRL', 'SHIFT|CTRL' } do
+    add_page_binding('<', mods, -1)
+    add_page_binding('>', mods, 1)
+    add_page_binding(',', mods, -1)
+    add_page_binding('.', mods, 1)
+  end
+
+  for _, mods in ipairs { 'NONE', 'CTRL' } do
     add('PageUp', mods, function(window, pane)
       page_by(window, pane, -1)
     end)

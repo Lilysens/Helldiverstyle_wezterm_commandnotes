@@ -125,7 +125,7 @@ return {
 3. 按 `Backspace` 删除上一个方向。
 4. 完整匹配后立即执行。
 5. `Esc` 取消。
-6. `PageUp` / `PageDown` 翻页；仅当命令多于一页时，底部才会显示分页提示。
+6. 按 `<` / `>`（Shift + 逗号/句号）翻页；`<` 是上一页，`>` 是下一页。也兼容 `,` / `.`，并保留 `PageUp` / `PageDown` 作为别名。仅当命令多于一页时，底部才会显示分页提示。
 7. 默认不会因为等待时间自动关闭；按 `Esc` 或完成序列后关闭。
 8. 如设置 `timeout_ms > 0`，则在无操作超时后自动关闭。
 
@@ -228,4 +228,4 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua
 
 - 两条 `RightControl` 触发绑定（`NONE` 和 `CTRL`）
 - `wezterm-stratagem-input` key table
-- 其中所有方向键、WASD、`Esc`、`Backspace`、`PageUp`、`PageDown`
+- 其中所有方向键、WASD、`Esc`、`Backspace`、`<`/`>`、`,`/`.` 分页键
