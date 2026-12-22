@@ -144,6 +144,12 @@ return {
     target = 'tab',
     argv = { 'fish', '-l' },
   },
+  {
+    seq = 'LDRDLDUDU', -- ← ↓ → ↓ ← ↓ ↑ ↓ ↑
+    label = '九位示例',
+    target = 'shell',
+    cmd = 'echo 9-step example',
+  },
 }
 ```
 
@@ -151,7 +157,7 @@ return {
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `seq` | 是 | 方向序列。允许 `U` `D` `L` `R`，也接受 `↑` `↓` `←` `→`。默认长度 3～6。 |
+| `seq` | 是 | 方向序列。允许 `U` `D` `L` `R`，也接受 `↑` `↓` `←` `→`。默认长度 3～9。 |
 | `aliases` | 否 | 该命令的其他触发序列，与 `seq` 同级。字符串数组，或单个字符串。 |
 | `label` | 否 | 菜单显示名称，默认使用序列本身。 |
 | `target` | 否 | `'tab'`（默认）或 `'shell'`。 |
@@ -184,7 +190,7 @@ return {
 
 这样 `UUDD`、`UUDL`、`UDDU` 都会触发同一个命令。菜单里每个序列会各自成为一行，但显示相同的 `label` 和同一个命令，方便直接看到所有可用输入。
 
-`aliases` 中的序列同样必须满足长度 3～6、不能与其他序列（包括其他命令的序列）重复，也不能互为前缀。如果某个 alias 与同一命令的 `seq` 或其他 alias 冲突，该 alias 会被忽略并记录配置错误，主 `seq` 仍然保留。
+`aliases` 中的序列同样必须满足长度 3～9、不能与其他序列（包括其他命令的序列）重复，也不能互为前缀。如果某个 alias 与同一命令的 `seq` 或其他 alias 冲突，该 alias 会被忽略并记录配置错误，主 `seq` 仍然保留。
 
 这里的 `aliases` 只表示**触发方向序列的别名**，不定义 shell 的 command alias/function。`cmd` 仍然按目标 shell 正常解析；如果你想使用 shell 别名，请先在 fish/bash 等 shell 中定义，或直接写完整命令或脚本路径。
 
@@ -226,7 +232,7 @@ stratagem.apply_to_config(config, {
   on_conflict = 'error',       -- 或 'replace'
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
   min_length = 3,
-  max_length = 6,
+  max_length = 9,
   timeout_ms = 0,              -- 0 = 不自动关闭；> 0 = 无操作超时关闭
   title = 'STRATAGEM',
   unicode = true,

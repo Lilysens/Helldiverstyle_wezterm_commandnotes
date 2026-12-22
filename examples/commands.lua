@@ -40,4 +40,10 @@ return {
     target = 'tab',
     argv = { 'fish', '-l' },
   },
+  {
+    seq = 'LDRDLDUDU', -- left down right down left down up down up
+    label = 'Nine-step example',
+    target = 'shell',
+    cmd = 'echo 9-step example',
+  },
 }
