@@ -2,6 +2,10 @@
 
 "这个终端交给我"
 
+<p align="center">
+  <img src="assets/demo.gif" alt="在 WezTerm 中按右 Ctrl 打开快捷命令菜单并输入方向序列" width="480">
+</p>
+
 一个给 WezTerm 用的「绝地潜兵式」快捷命令启动器插件：
 
 - 按下配置好的触发键（默认右 Ctrl）立即弹出菜单
