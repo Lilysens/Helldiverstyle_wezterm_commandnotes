@@ -4,6 +4,9 @@
 --   U = up, D = down, L = left, R = right
 --   The arrow characters are accepted too.
 --   Sequences must not duplicate or prefix one another.
+-- aliases:
+--   Optional extra sequences for the same command, e.g. { 'UUDL', 'UDDU' }.
+--   They follow the same length, duplicate and prefix rules as seq.
 --
 -- target = 'shell':
 --   The command is sent to the local shell prompt.
@@ -14,6 +17,7 @@
 return {
   {
     seq = 'UUDD',
+    aliases = { 'UUDL' },
     label = 'Git status',
     target = 'shell',
     cmd = 'git status -sb',

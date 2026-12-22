@@ -316,6 +316,68 @@ local function new_registry(source, options)
       ok = false
     end
 
+    local sequences = {}
+    if ok then
+      sequences[#sequences + 1] = seq
+
+      if raw.aliases ~= nil then
+        local aliases = raw.aliases
+        if type(aliases) == 'string' then
+          aliases = { aliases }
+        end
+
+        if type(aliases) ~= 'table' then
+          errors[#errors + 1] = where
+            .. ': aliases must be a table of sequences (or a single string)'
+        else
+          for alias_index, alias in ipairs(aliases) do
+            local alias_seq, alias_error = normalize_sequence(alias)
+            if not alias_seq then
+              errors[#errors + 1] = string.format(
+                '%s: aliases[%d]: %s',
+                where,
+                alias_index,
+                alias_error
+              )
+            elseif #alias_seq < options.min_length or #alias_seq > options.max_length then
+              errors[#errors + 1] = string.format(
+                '%s: aliases[%d] (%s) has length %d; expected %d..%d',
+                where,
+                alias_index,
+                alias_seq,
+                #alias_seq,
+                options.min_length,
+                options.max_length
+              )
+            else
+              local conflict
+              for _, existing in ipairs(sequences) do
+                if existing == alias_seq
+                  or existing:sub(1, #alias_seq) == alias_seq
+                  or alias_seq:sub(1, #existing) == existing
+                then
+                  conflict = existing
+                  break
+                end
+              end
+
+              if conflict then
+                errors[#errors + 1] = string.format(
+                  '%s: aliases[%d] (%s) conflicts with seq %s',
+                  where,
+                  alias_index,
+                  alias_seq,
+                  conflict
+                )
+              else
+                sequences[#sequences + 1] = alias_seq
+              end
+            end
+          end
+        end
+      end
+    end
+
     local label
     if ok then
       label = raw.label
@@ -383,16 +445,18 @@ local function new_registry(source, options)
     end
 
     if ok then
-      candidates[#candidates + 1] = {
-        seq = seq,
-        label = label,
-        target = target,
-        cmd = command,
-        argv = argv,
-        shell = raw.shell,
-        cwd = raw.cwd,
-        index = index,
-      }
+      for _, sequence in ipairs(sequences) do
+        candidates[#candidates + 1] = {
+          seq = sequence,
+          label = label,
+          target = target,
+          cmd = command,
+          argv = argv,
+          shell = raw.shell,
+          cwd = raw.cwd,
+          index = index,
+        }
+      end
     end
   end
 

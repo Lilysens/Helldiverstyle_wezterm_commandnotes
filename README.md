@@ -1,6 +1,8 @@
-# wezterm-stratagem
+# Helldiverstyle_wezterm_commandnotes 
 
-一个给 WezTerm 用的「绝地潜兵式」快捷命令启动器：
+"这个终端交给我"
+
+一个给 WezTerm 用的「绝地潜兵式」快捷命令启动器插件：
 
 - 按下配置好的触发键（默认右 Ctrl）立即弹出菜单
 - 用方向键或 `WASD` 输入方向序列
@@ -21,7 +23,7 @@
 
 ```lua
 local stratagem = wezterm.plugin.require(
-  'https://github.com/OWNER/wezterm-stratagem'
+  'https://github.com/Lilysens/Helldiverstyle_wezterm_commandnotes '
 )
 
 stratagem.apply_to_config(config, {
@@ -29,8 +31,6 @@ stratagem.apply_to_config(config, {
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
 })
 ```
-
-`OWNER` 是**发布插件的 GitHub 用户名，也就是仓库所有者**。它由项目维护者在 README/仓库地址中填一次；使用插件的人直接复制这个地址即可，不需要每个用户都把 `OWNER` 改成自己的名字。如果仓库是 `https://github.com/alice/wezterm-stratagem`，就写 `alice`。
 
 `wezterm.config_dir` 会自动指向每个用户自己的 WezTerm 配置目录，所以用户的命令文件路径不需要写死。
 
@@ -43,7 +43,7 @@ local config = wezterm.config_builder()
 -- 其他配置
 
 local stratagem = wezterm.plugin.require(
-  'https://github.com/OWNER/wezterm-stratagem'
+  'https://github.com/Lilysens/Helldiverstyle_wezterm_commandnotes'
 )
 
 stratagem.apply_to_config(config, {
@@ -97,6 +97,7 @@ stratagem.apply_to_config(config, {
 return {
   {
     seq = 'UUDD',
+    aliases = { 'UUDL' },
     label = 'Git 状态',
     target = 'shell',
     cmd = 'git status -sb',
@@ -121,6 +122,7 @@ return {
 | 字段 | 必填 | 说明 |
 |---|---|---|
 | `seq` | 是 | 方向序列。允许 `U` `D` `L` `R`，也接受 `↑` `↓` `←` `→`。默认长度 3～6。 |
+| `aliases` | 否 | 该命令的其他触发序列，与 `seq` 同级。字符串数组，或单个字符串。 |
 | `label` | 否 | 菜单显示名称，默认使用序列本身。 |
 | `target` | 否 | `'tab'`（默认）或 `'shell'`。 |
 | `cmd` | 视情况 | 交给 shell 解释的命令字符串。`shell` 目标必填；`tab` 目标可用它。 |
@@ -131,9 +133,30 @@ return {
 规则：
 
 - 所有序列不能重复。
+- `aliases` 中出现的序列与 `seq` 同等参与重复和前缀校验。
 - 任意两个序列不能互为前缀，例如 `UUU` 和 `UUUD` 不能同时存在。
 - 长度为 1 的序列很容易误触，因此默认要求至少 3 个方向。
 - 只要序列集合合法，菜单会自动包含所有命令，不限定数量。
+
+### 一个命令绑定多个触发序列
+
+`aliases` 就写在命令条目里，与 `seq` 同级：
+
+```lua
+{
+  seq = 'UUDD',
+  aliases = { 'UUDL', 'UDDU' },
+  label = 'Git 状态',
+  target = 'shell',
+  cmd = 'git status -sb',
+}
+```
+
+这样 `UUDD`、`UUDL`、`UDDU` 都会触发同一个命令。菜单里每个序列会各自成为一行，但显示相同的 `label` 和同一个命令，方便直接看到所有可用输入。
+
+`aliases` 中的序列同样必须满足长度 3～6、不能与其他序列（包括其他命令的序列）重复，也不能互为前缀。如果某个 alias 与同一命令的 `seq` 或其他 alias 冲突，该 alias 会被忽略并记录配置错误，主 `seq` 仍然保留。
+
+这里的 `aliases` 只表示**触发方向序列的别名**，不定义 shell 的 command alias/function。`cmd` 仍然按目标 shell 正常解析；如果你想使用 shell 别名，请先在 fish/bash 等 shell 中定义，或直接写完整命令或脚本路径。
 
 `target = 'shell'` 会检查当前 pane：
 
