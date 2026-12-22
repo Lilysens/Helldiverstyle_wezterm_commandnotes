@@ -179,7 +179,10 @@ stratagem.apply_to_config(config, {
 trigger = { key = 'RightControl', mods = 'NONE' }
 ```
 
-如果某个平台或键盘后端把右 Ctrl 按下事件上报成带 `CTRL`，改为 `mods = 'CTRL'` 即可。判断方法：
+不同平台/窗口后端的修饰键事件形状可能不同。为了兼容这一点，插件的
+`RightControl` 触发会同时注册 `NONE` 和 `CTRL` 两种形式；菜单已经打开时第二个事件会被忽略，不会把菜单关掉。`show-keys` 中会看到两条 `RightControl` 绑定，这是预期行为。
+
+如果你想确认当前平台实际上报的修饰键，可以打开：
 
 ```lua
 config.debug_key_events = true
@@ -221,6 +224,6 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua
 
 应该能看到：
 
-- `RightControl` 触发绑定（`mods` 为 `NONE`）
+- 两条 `RightControl` 触发绑定（`NONE` 和 `CTRL`）
 - `wezterm-stratagem-input` key table
 - 其中所有方向键、WASD、`Esc`、`Backspace`、`PageUp`、`PageDown`

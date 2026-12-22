@@ -512,6 +512,38 @@ local function find_conflict(config, trigger)
   return nil
 end
 
+local function trigger_bindings(options)
+  local result = {
+    {
+      key = options.trigger.key,
+      mods = options.trigger.mods,
+    },
+  }
+
+  -- WezTerm reports the modifier state on a modifier's own KeyPress
+  -- differently across backends: X11 has been observed to report NONE,
+  -- while some Wayland/Windows paths can include the modifier that is
+  -- being pressed. Bind both forms for RightControl so the plugin works
+  -- on either event shape. open_menu() is idempotent while a menu is open,
+  -- so a platform that emits both forms cannot toggle the menu closed.
+  if normalize_key(options.trigger.key) == 'rightcontrol' then
+    local mods = normalize_mods(options.trigger.mods)
+    if mods == 'NONE' then
+      result[#result + 1] = {
+        key = options.trigger.key,
+        mods = 'CTRL',
+      }
+    elseif mods == 'CTRL' then
+      result[#result + 1] = {
+        key = options.trigger.key,
+        mods = 'NONE',
+      }
+    end
+  end
+
+  return result
+end
+
 local function get_dimensions(pane)
   local ok, dims = pcall(function()
     return pane:get_dimensions()
@@ -1185,7 +1217,8 @@ local function open_menu(window, target)
   local window_id = window:window_id()
   local existing = states[window_id]
   if existing then
-    close_menu(window, existing)
+    -- The same physical modifier press may be reported once with NONE and
+    -- once with CTRL, depending on the windowing backend. Ignore duplicates.
     return
   end
 
@@ -1370,18 +1403,21 @@ function M.apply_to_config(config, user_options)
     return M
   end
 
-  local conflict = find_conflict(config, options.trigger)
-  if conflict then
-    if conflict == 'config.leader' or options.on_conflict ~= 'replace' then
-      error(
-        string.format(
-          "wezterm-stratagem: trigger %s+%s is already used in %s. "
-            .. "Change options.trigger, or use on_conflict='replace' for a key binding.",
-          options.trigger.key,
-          options.trigger.mods,
-          conflict
+  local bindings = trigger_bindings(options)
+  for _, binding in ipairs(bindings) do
+    local conflict = find_conflict(config, binding)
+    if conflict then
+      if conflict == 'config.leader' or options.on_conflict ~= 'replace' then
+        error(
+          string.format(
+            "wezterm-stratagem: trigger %s+%s is already used in %s. "
+              .. "Change options.trigger, or use on_conflict='replace' for a key binding.",
+            binding.key,
+            binding.mods,
+            conflict
+          )
         )
-      )
+      end
     end
   end
 
@@ -1396,11 +1432,13 @@ function M.apply_to_config(config, user_options)
   end
 
   config.key_tables[KEY_TABLE] = build_key_table(options)
-  table.insert(config.keys, {
-    key = options.trigger.key,
-    mods = options.trigger.mods,
-    action = safe_callback(open_menu),
-  })
+  for _, binding in ipairs(bindings) do
+    table.insert(config.keys, {
+      key = binding.key,
+      mods = binding.mods,
+      action = safe_callback(open_menu),
+    })
+  end
 
   register_events()
 
