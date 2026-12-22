@@ -62,7 +62,7 @@ local DEFAULT_SHELLS = {
 }
 
 local DEFAULTS = {
-  trigger = { key = 'RightControl', mods = 'CTRL' },
+  trigger = { key = 'RightControl', mods = 'NONE' },
   on_conflict = 'error',
   commands = nil,
   commands_file = nil,
@@ -78,6 +78,7 @@ local DEFAULTS = {
   shell_guard = true,
   shell_clear = true,
   placeholder = nil,
+  debug = false,
 }
 
 local states = {}
@@ -89,6 +90,12 @@ local initialized = false
 
 local function log(message)
   wezterm.log_error('wezterm-stratagem: ' .. tostring(message))
+end
+
+local function debug_log(options, message)
+  if options and options.debug then
+    wezterm.log_info('wezterm-stratagem: ' .. tostring(message))
+  end
 end
 
 local function trim(value)
@@ -263,6 +270,10 @@ local function merge_options(user_options)
 
   if type(options.shells) ~= 'table' then
     error('wezterm-stratagem: shells must be a table')
+  end
+
+  if type(options.debug) ~= 'boolean' then
+    error('wezterm-stratagem: debug must be a boolean')
   end
 
   return options
@@ -848,6 +859,13 @@ local function close_menu(window, state)
   state.closed = true
   state.generation = state.generation + 1
   states[state.window_id] = nil
+  local overlay_id
+  pcall(function()
+    if state.overlay then
+      overlay_id = state.overlay:pane_id()
+    end
+  end)
+  debug_log(state.options, 'closing overlay, pane=' .. tostring(overlay_id))
 
   local target = state.target
   if target then
@@ -1050,6 +1068,12 @@ local function execute_command(window, state, command)
   end)
 
   local action
+  debug_log(state.options, string.format(
+    'execute seq=%s target=%s label=%s',
+    command.seq,
+    command.target,
+    command.label
+  ))
   if command.target == 'shell' then
     local prefix = state.options.shell_clear and '\x15' or ''
     action = act.SendString(prefix .. command.cmd .. '\r')
@@ -1084,6 +1108,7 @@ local function step(window, pane, direction)
   state.message = nil
   state.buffer = state.buffer .. direction
   state.page = 0
+  debug_log(state.options, 'input=' .. state.buffer)
 
   local exact = find_exact(active_commands, state.buffer)
   if exact then
@@ -1121,6 +1146,7 @@ local function backspace(window, pane)
   state.buffer = state.buffer:sub(1, -2)
   state.message = nil
   state.page = 0
+  debug_log(state.options, 'input=' .. state.buffer)
 
   if not render(state) then
     close_menu(window, state)
@@ -1210,6 +1236,7 @@ local function open_menu(window, target)
     options = active_options,
   }
   states[window_id] = state
+  debug_log(active_options, 'overlay opened, pane=' .. tostring(overlay:pane_id()))
 
   if not render(state) then
     close_menu(window, state)

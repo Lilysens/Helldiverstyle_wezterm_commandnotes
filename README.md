@@ -31,7 +31,7 @@ local stratagem = wezterm.plugin.require(
 )
 
 stratagem.apply_to_config(config, {
-  trigger = { key = 'RightControl', mods = 'CTRL' },
+  trigger = { key = 'RightControl', mods = 'NONE' },
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
 })
 
@@ -54,7 +54,7 @@ pcall(wezterm.add_to_config_reload_watch_list, stratagem_path)
 local stratagem = dofile(stratagem_path)
 
 stratagem.apply_to_config(config, {
-  trigger = { key = 'RightControl', mods = 'CTRL' },
+  trigger = { key = 'RightControl', mods = 'NONE' },
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
   timeout_ms = 2500,
 })
@@ -142,7 +142,7 @@ return {
 
 ```lua
 stratagem.apply_to_config(config, {
-  trigger = { key = 'RightControl', mods = 'CTRL' },
+  trigger = { key = 'RightControl', mods = 'NONE' },
   on_conflict = 'error',       -- 或 'replace'
   commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
   min_length = 3,
@@ -157,6 +157,7 @@ stratagem.apply_to_config(config, {
   shell_guard = true,
   shell_clear = true,          -- 发送到 shell 前发送 Ctrl-U 清空当前输入行
   placeholder = nil,           -- 覆盖 overlay 占位进程，例如 { 'sleep', '3600' }
+  debug = false,               -- true 时把 open/input/execute 等信息写入 WezTerm 日志
 })
 ```
 
@@ -171,6 +172,20 @@ stratagem.apply_to_config(config, {
 - `trigger = false` 可以完全关闭插件
 
 注意：右 Ctrl 被插件占用后不能再用于右 Ctrl 组合键。左 Ctrl 不受影响。
+
+右 Ctrl 作为修饰键，在 WezTerm 的按键事件中通常以 `modifiers = NONE` 上报，所以示例写成：
+
+```lua
+trigger = { key = 'RightControl', mods = 'NONE' }
+```
+
+如果某个平台或键盘后端把右 Ctrl 按下事件上报成带 `CTRL`，改为 `mods = 'CTRL'` 即可。判断方法：
+
+```lua
+config.debug_key_events = true
+```
+
+然后查看 WezTerm 日志中 `RightControl` 的 modifiers。
 
 macOS 笔记本和一些小键盘可能没有右 Ctrl，或右 Ctrl 不在方便的位置；请改成：
 
@@ -206,6 +221,6 @@ wezterm --config-file ~/.config/wezterm/wezterm.lua show-keys --lua
 
 应该能看到：
 
-- `RightControl + CTRL`
+- `RightControl` 触发绑定（`mods` 为 `NONE`）
 - `wezterm-stratagem-input` key table
 - 其中所有方向键、WASD、`Esc`、`Backspace`、`PageUp`、`PageDown`
