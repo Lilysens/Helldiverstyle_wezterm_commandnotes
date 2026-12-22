@@ -283,7 +283,8 @@ local function new_registry(source, options)
   local errors = {}
   local candidates = {}
 
-  for index, raw in ipairs(source) do
+  for index, raw_input in ipairs(source) do
+    local raw = raw_input
     local where = 'command #' .. index
     local ok = true
 
@@ -946,8 +947,8 @@ end
 local function ctrl_is_down(window)
   local mods = keyboard_modifiers(window)
   for part in mods:gmatch '[^|]+' do
-    part = part:upper()
-    if part == 'CTRL' or part == 'LEFT_CTRL' or part == 'RIGHT_CTRL' then
+    local upper_part = part:upper()
+    if upper_part == 'CTRL' or upper_part == 'LEFT_CTRL' or upper_part == 'RIGHT_CTRL' then
       return true
     end
   end
