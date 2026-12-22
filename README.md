@@ -91,7 +91,37 @@ stratagem.apply_to_config(config, {
 
 ## 命令文件
 
-默认示例见 `examples/commands.lua`，也可以直接指向用户自己的文件：
+### 用户命令文件放在哪里
+
+命令文件是**用户自己的配置**，不要修改插件仓库或插件缓存里的 `examples/commands.lua`。默认配置写的是：
+
+```lua
+commands_file = wezterm.config_dir .. '/stratagem-commands.lua'
+```
+
+因此用户应该在自己的 WezTerm 配置目录（即 `wezterm.lua` 所在目录）放一个：
+
+```text
+stratagem-commands.lua
+```
+
+常见位置：
+
+- Linux / macOS：`~/.config/wezterm/stratagem-commands.lua`
+- 如果使用 `~/.wezterm.lua`：`~/stratagem-commands.lua`
+- Windows：与用户实际使用的 `wezterm.lua` 同目录，例如 `%USERPROFILE%\.config\wezterm\stratagem-commands.lua`；如果使用 `%USERPROFILE%\.wezterm.lua`，则为 `%USERPROFILE%\stratagem-commands.lua`
+
+最可靠的判断方法：**命令文件放在 `wezterm.lua` 旁边**，因为 `wezterm.config_dir` 就是加载配置的目录。用户可以直接复制插件仓库里的 `examples/commands.lua` 作为起点，再编辑这个用户目录下的副本。
+
+例如用户的 `wezterm.lua` 中可以这样写：
+
+```lua
+commands_file = wezterm.config_dir .. '/stratagem-commands.lua'
+```
+
+如果用户把文件放在别处，只需把 `commands_file` 改成那个绝对路径。
+
+文件内容示例：
 
 ```lua
 return {
