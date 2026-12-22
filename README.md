@@ -17,17 +17,33 @@
 
 ## 安装
 
-发布到 GitHub 后，在用户的 `wezterm.lua` 末尾（已有配置之后、`return config` 之前）加入：
+发布到 GitHub 后，把下面这个插件片段加到用户现有 `wezterm.lua` 的 `return config` 之前。保留用户已有的颜色、字体、键位和 `config` 初始化，不要用整段示例覆盖原文件：
+
+```lua
+local stratagem = wezterm.plugin.require(
+  'https://github.com/OWNER/wezterm-stratagem'
+)
+
+stratagem.apply_to_config(config, {
+  trigger = { key = 'RightControl', mods = 'NONE' },
+  commands_file = wezterm.config_dir .. '/stratagem-commands.lua',
+})
+```
+
+`OWNER` 是**发布插件的 GitHub 用户名，也就是仓库所有者**。它由项目维护者在 README/仓库地址中填一次；使用插件的人直接复制这个地址即可，不需要每个用户都把 `OWNER` 改成自己的名字。如果仓库是 `https://github.com/alice/wezterm-stratagem`，就写 `alice`。
+
+`wezterm.config_dir` 会自动指向每个用户自己的 WezTerm 配置目录，所以用户的命令文件路径不需要写死。
+
+如果用户是从零写一个最小配置，完整形态才是：
 
 ```lua
 local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 
--- 用户原有的颜色、字体、键位等配置
--- ...
+-- 其他配置
 
 local stratagem = wezterm.plugin.require(
-  'https://github.com/<your-github-user>/wezterm-stratagem'
+  'https://github.com/OWNER/wezterm-stratagem'
 )
 
 stratagem.apply_to_config(config, {
