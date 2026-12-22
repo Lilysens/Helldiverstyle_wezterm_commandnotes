@@ -1,0 +1,39 @@
+-- Copy this file to your own config directory and edit it there.
+--
+-- seq:
+--   U = up, D = down, L = left, R = right
+--   The arrow characters are accepted too.
+--   Sequences must not duplicate or prefix one another.
+--
+-- target = 'shell':
+--   The command is sent to the local shell prompt.
+--
+-- target = 'tab':
+--   A new tab is spawned. Use cmd for shell syntax, or argv for direct execution.
+
+return {
+  {
+    seq = 'UUDD',
+    label = 'Git status',
+    target = 'shell',
+    cmd = 'git status -sb',
+  },
+  {
+    seq = 'LLRR',
+    label = 'List files',
+    target = 'shell',
+    cmd = 'ls -lah',
+  },
+  {
+    seq = 'DDUU',
+    label = 'Disk usage',
+    target = 'shell',
+    cmd = 'df -h',
+  },
+  {
+    seq = 'RRLL',
+    label = 'New shell tab',
+    target = 'tab',
+    argv = { 'fish', '-l' },
+  },
+}
